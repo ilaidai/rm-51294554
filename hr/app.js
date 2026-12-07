@@ -2,7 +2,7 @@
 // App de recetas (diseño de la app de Sites, motor estatico cifrado, multi-idioma). Contenido en data/*.bin; la clave viaja en el enlace (#k=...).
 const LANG=window.LANG||'es',T=window.I18N[LANG]||window.I18N.es;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[̀-ͯ]/g,'');
-const CATS=['Desayunos','Comidas','Cenas','Snacks','Bebidas','Sopas','Postres','Extras'],SEAS=['Primavera','Verano','Otoño','Invierno'],VIEWS=['explorar','libros','favoritos','semana','compra','guias'];
+const CATS=['Desayunos','Comidas','Cenas','Snacks','Bebidas','Sopas','Postres','Extras'],SEAS=['Primavera','Verano','Otoño','Invierno'],VIEWS=['explorar','libros','bonos','favoritos','semana','compra','guias'];
 const EX=(window.EXTRAS||{})[LANG],EXI=EX?EX.items.filter(i=>/^https:\/\//.test(i.url||'')):[];if(EXI.length){VIEWS.push('extras');T.nav.extras=EX.nav;T.mnav.extras=EX.mnav}
 const exBanner=()=>EXI.length?`<section class="ex-home"><h3>${esc(EX.h)}</h3><p class="muted">${esc(EX.d)}</p>${exCards()}</section>`:'',exCards=()=>`<div class="grid ex-grid">${EXI.map(i=>`<article class="ex-card"><span class="tag">${esc(EX.tag)}</span><h3>${esc(i.t)}</h3><p class="muted">${esc(i.p)}</p>${i.price?`<p class="ex-price">${i.old?`<s>${esc(i.old)}</s> `:''}<strong>${esc(i.price)}</strong></p>`:''}<a class="primary ex-btn" href="${esc(i.url)}" target="_blank" rel="noopener" data-extra="${esc(i.k)}">${esc(EX.btn)}</a><small class="muted">${esc(EX.aviso)}</small></article>`).join('')}</div>`;
 const cn=k=>T.cat[k]||k,en=k=>T.est[k]||k;
@@ -81,7 +81,7 @@ async function init(){shell();
  try{const c=await J('catalogo');IKEY=await impKey(b64(c.ik));books=c.books;recipes=c.recipes;lector=await J('lector');bookMap=new Map(books.map(b=>[b.id,b]));byId=new Map(recipes.map(r=>[r.id,r]));
   for(const r of recipes)r.sx=norm(r.t+' '+(r.ing?r.ing.map(i=>typeof i==='string'?i:i.h).join(' '):(r.txt||[]).join(' '))+' '+bookMap.get(r.b).t);
   storageKey='cts-r2000-'+LANG;try{const s=JSON.parse(ls.get(storageKey));if(s&&Array.isArray(s.favorites)&&s.menu&&Array.isArray(s.checked)&&Array.isArray(s.read)){state=s;state.favorites=state.favorites.filter(x=>byId.has(x));for(const [k,id] of Object.entries(state.menu))if(!byId.has(id))delete state.menu[k]}}catch{}
-  $('#stats').innerHTML=`<span><strong>${recipes.length.toLocaleString(LANG)}</strong>${T.stRec}</span><span><strong>${books.filter(b=>b.kind==='recetas').length}</strong>${T.stCol}</span>`;
+  $('#stats').innerHTML=`<span><strong>${recipes.length.toLocaleString(LANG)}</strong>${T.stRec}</span><span><strong>${books.filter(b=>b.kind==='recetas').length}</strong>${T.stCol}</span><span><strong>${books.filter(b=>b.kind==='bonos').length}</strong>${T.stBon}</span>`;
   const rq=location.hash.slice(1);if(VIEWS.includes(rq))view=rq;render();window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==view){view=h;bookId=null;render()}})
  }catch(e){$('#app').innerHTML=`<div class="empty"><p>${T.err}</p></div>`}}
 init();
